@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spelling hive</title>
+<meta name="claude:search" content="A spelling bee practice app for a fourth-grade list of 50 words. The player hears a word, its meaning and a sentence, then types it on a built-in letter keyboard or spells it out loud and checks it. There is also a one-miss-and-out bee and a word meanings round. A honeycomb of 50 cells on a bright blue sky fills with honey as words are mastered. Also a spelling quiz, word trainer or flash card game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root{--sky:#62c6ef;--ink:#2b1600;--h0:#fff;--h1:#ffeda6;--h2:#ffcd38;--h3:#f59a00;--go:#c8104a;--ok:#0b6b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2{font:600 clamp(32px,5.4vw,50px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+p{margin:0}
+button{font:500 17px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:48px;padding:10px 18px;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--go);color:#fff}
+.view{max-width:1000px;margin:auto;padding:clamp(16px,3vw,32px) 16px;min-height:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top svg{width:clamp(92px,17vw,150px);flex:none;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(8px) rotate(-3deg)}}
+.top p{font-size:19px;margin-top:8px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#2b160022;border-radius:18px;padding:6px;margin:20px 0 10px;max-width:460px}
+.ways button{background:none}
+.ways [aria-pressed=true]{background:#fff}
+.rounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rounds button{min-height:76px;text-align:left;border-radius:18px;font-size:19px}
+.rounds small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 10px}.mode .ways{flex:1 1 300px;margin:0}
+@media(max-width:600px){.rounds button{padding:10px 14px;font-size:18px}}
+#hive{margin:26px auto 0;padding-bottom:3%}
+.row{display:flex}
+.row.odd{padding-left:calc(var(--w)/2)}
+.row+.row{margin-top:calc(var(--w)*-.26)}
+.cell{width:var(--w);height:calc(var(--w)*1.1);padding:0;flex:none;background:none;border-radius:0;position:relative;font:600 clamp(13px,1.9vw,17px)/1 "Barlow Condensed",sans-serif}
+.cell i{position:absolute;inset:3px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--h0)}
+.cell b{position:relative;font-weight:600}
+.cell:focus-visible{outline-offset:-6px}
+.s1 i{background:var(--h1)}.s2 i{background:var(--h2)}.s3 i{background:var(--h3)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:15px;margin-top:8px}
+.foot button{background:none;text-decoration:underline;font-size:15px;padding:10px 0}
+</style>
+<main id="home" class="view">
+  <div class="top">
+    <div><h1>Spelling hive</h1><p id="tally"></p></div>
+    <svg viewBox="0 0 150 120" aria-hidden="true">
+      <ellipse cx="66" cy="30" rx="19" ry="29" fill="#fff" opacity=".9" transform="rotate(-24 66 30)"/><ellipse cx="94" cy="28" rx="17" ry="27" fill="#e6f7ff" transform="rotate(20 94 28)"/>
+      <path d="M22 76 8 70l10 16z" fill="#2b1600"/>
+      <clipPath id="bd"><ellipse cx="72" cy="74" rx="52" ry="34"/></clipPath>
+      <g clip-path="url(#bd)"><path fill="#ffc21f" d="M0 30h150v90H0z"/><path fill="#2b1600" d="M34 30h15v90H34zM64 30h15v90H64z"/><path d="M0 92q75 34 150-8v40H0z" fill="#d97700" opacity=".45"/></g>
+      <circle cx="116" cy="66" r="25" fill="#ffd047"/><circle cx="123" cy="61" r="5.5" fill="#2b1600"/><circle cx="125" cy="59" r="1.8" fill="#fff"/><path d="M116 76q9 8 17-1" fill="none" stroke="#2b1600" stroke-width="3.5" stroke-linecap="round"/><circle cx="110" cy="74" r="5" fill="#ff8f6b"/>
+      <path d="M108 43q0-18 11-22M122 42q5-14 16-15" fill="none" stroke="#2b1600" stroke-width="3.5" stroke-linecap="round"/><circle cx="120" cy="20" r="4.5" fill="#2b1600"/><circle cx="139" cy="27" r="4.5" fill="#2b1600"/>
+    </svg>
+  </div>
+  <div class="mode"><div class="ways" role="group" aria-label="How to answer">
+    <button id="wType">Type it</button><button id="wSay">Say it out loud</button>
+  </div><button id="rulesB">Bee rules</button></div>
+  <div class="rounds">
+    <button class="go" id="r10">Practice 10<small>Picks the words you need most</small></button>
+    <button id="rTricky">Tricky words<small id="trickyN"></small></button>
+    <button id="rAll">Real bee<small id="bestN"></small></button>
+    <button id="rVoc">Word meanings<small>Pick the right meaning of 10 words</small></button>
+  </div>
+  <div id="hive"></div>
+  <div class="foot"><span>Tap a word to study it. Spell a word right 3 times in a row to fill its cell with honey.</span><button id="reset">Start over</button></div>
+</main>
+
+<style>
+#quiz{display:flex;flex-direction:column;gap:12px;max-width:860px;padding-block:14px}
+.bar{display:flex;align-items:center;gap:14px}
+.bar div{flex:1;height:14px;border-radius:9px;background:#2b160026;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--h2);border-radius:9px;transition:width .3s}
+.ask{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#stage button.opt{width:min(100%,600px);text-align:left;font-weight:400;min-height:64px}#stage .opt.y{background:#bfe8cf}#stage .opt.n{background:#ffd0dc}
+#rules{text-align:left}#rules li{margin:8px 0}#rules ul{padding-left:20px;margin:12px 0}
+.ask .go{font-size:20px;min-height:58px;padding-inline:26px}
+#hint{text-align:center;min-height:52px;max-width:60ch;margin:auto}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:26px;padding:18px 12px;min-height:170px;text-align:center}
+.word{font:600 clamp(34px,8.5vw,68px)/1.15 Lexend,sans-serif;letter-spacing:.05em;min-height:1.15em;white-space:nowrap}
+.word.s{font-size:clamp(28px,6vw,44px)}
+.word u{text-decoration:none;color:var(--go);border-bottom:5px solid}
+.caret{display:inline-block;width:4px;height:.95em;background:var(--go);vertical-align:-.12em;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.say{font:600 26px/1.2 Fredoka,sans-serif}.good{color:var(--ok)}.bad{color:var(--go)}
+.pair{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#stage button{background:#ffeda6}#stage button.go{background:var(--go)}
+#keys{display:grid;gap:7px;user-select:none;-webkit-user-select:none}
+#keys div{display:flex;gap:6px;justify-content:center}
+#keys button{flex:1 1 0;max-width:78px;min-height:clamp(50px,8vh,68px);padding:0;font-size:clamp(21px,3.4vw,28px);border-radius:12px}
+#keys .wide{flex:1.6 1 0;max-width:130px;font-size:16px}
+#end{text-align:center;display:grid;gap:18px;align-content:center;justify-items:center}
+#missed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+dialog{border:0;border-radius:26px;padding:24px;width:min(560px,calc(100% - 32px));color:var(--ink);background:#fff;font:inherit;text-align:center}
+dialog::backdrop{background:#2b1600b0}
+dialog button{background:#ffeda6}
+dialog p{margin:12px 0}
+</style>
+<main id="quiz" class="view" hidden>
+  <div class="bar"><button id="quit">Quit</button><div><i id="prog"></i></div><span id="count"></span></div>
+  <div class="ask"><button class="go" id="hear">Hear the word</button><button id="mean">Meaning</button><button id="sent">Sentence</button><button id="pos">Part of speech</button><button id="orig">Origin</button></div>
+  <p id="hint" aria-live="polite"></p>
+  <div id="stage" aria-live="polite"></div>
+  <div id="keys"></div>
+</main>
+<main id="end" class="view" hidden></main>
+<dialog id="study"></dialog>
+<dialog id="rules">
+  <h2 style="font-size:32px">How a real bee works</h2>
+  <ul>
+    <li><b>Say it, spell it, say it.</b> Forgetting to say the word doesn't put you out.</li>
+    <li><b>You can ask</b> to hear the word again, or for its meaning, a sentence, its part of speech, or its origin.</li>
+    <li><b>You can start over,</b> but you can't change a letter you already said or its place.</li>
+    <li><b>Only the letters count.</b> You don't have to say "capital" for December.</li>
+    <li><b>Say every letter clearly</b> and face the judges.</li>
+    <li><b>One miss and you're out,</b> unless everyone misses in that round. Then everyone stays in.</li>
+    <li><b>Some rounds may ask what a word means.</b> You pick from two answers.</li>
+  </ul>
+  <p style="font-size:15px">From the 2027 Scripps suggested rules. Your school may change them, and the judges have the final say.</p>
+  <button class="go" style="background:var(--go)" id="rulesX">Got it</button>
+</dialog>
+
+<script src="words.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), LS='spelling-hive-1';
+const wd=i=>WORDS[i][0];
+/* progress: per word {s: honey 0-3, m: ever missed and not yet mastered, t: time of last answer} */
+const audioIn=new Promise(r=>{const s=document.createElement('script');s.src='audio.js';s.onload=s.onerror=r;document.body.append(s)});
+let best=0, P={}, way='type', view='home', Q=null, db=null;
+try{const o=JSON.parse(localStorage.getItem(LS)||'{}');P=o.P||{};way=o.way||'type';best=o.best|0}catch{}
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify({P,way,best}))}catch{}};
+
+/* Saved online too when signed in; newest answer for each word wins. */
+let busy=false,again=false,readOk=false;
+const merge=r=>{let ch=false;for(const k in r||{}){const a=r[k];if(a&&typeof a.t==='number'&&WORDS[+k]&&(!P[k]||a.t>P[k].t)){P[k]={s:Math.max(0,Math.min(3,a.s|0)),m:a.m?1:0,t:a.t};ch=true}}return ch};
+async function push(){
+  if(!db||!readOk)return; if(busy){again=true;return}
+  busy=true;try{await db.doc('progress/words').set({P:JSON.parse(JSON.stringify(P))})}catch{}
+  busy=false;if(again){again=false;push()}
+}
+const save=()=>{local();push()};
+async function connect(){
+  try{
+    db=await window.claude?.use?.('db');if(!db)return;
+    db.doc('progress/words').onSnapshot(s=>{
+      const r=s.exists?s.data().P:{};
+      if(merge(r)){local();if(view==='home')home()}
+      if(!s.metadata?.fromCache&&!readOk){readOk=true;if(Object.keys(P).some(k=>!r?.[k]||P[k].t>r[k].t))push()}
+    },()=>{});
+  }catch{}
+}
+
+/* One audio element: iPads allow autoplay only on one already started by a tap. */
+const au=new Audio(),urls={};let job=0;
+const clip=f=>urls[f]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(window.AUDIO[f]),c=>c.charCodeAt(0))],{type:'audio/mpeg'}));
+function play(f,text){
+  const j=++job;
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(!done){done=true;res(j===job)}};
+    const alt=()=>{if(done||j!==job)return fin();
+      try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.8;u.onend=u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{fin()}};
+    au.onended=fin;au.onpause=()=>{if(j!==job)fin()};au.onerror=alt;
+    const run=()=>{if(j!==job)return fin();
+    if(!window.AUDIO?.[f])return alt();
+    au.src=clip(f);
+    au.play().catch(e=>{if(j!==job||e.name==='AbortError')fin();else if(e.name==='NotAllowedError')fin();else alt()})};
+    if(window.AUDIO)run();else audioIn.then(run);
+  });
+}
+const hush=()=>{job++;au.pause()};
+const sayW=i=>play('w'+i,wd(i)),sayD=i=>play('d'+i,WORDS[i][2]),sayS=i=>play('s'+i,WORDS[i][3]);
+
+const stars=i=>P[i]?.s||0, tricky=()=>WORDS.map((_,i)=>i).filter(i=>P[i]?.m);
+function show(v){view=v;for(const x of['home','quiz','end'])$(x).hidden=x!==v;scrollTo(0,0)}
+
+function home(){
+  show('home');
+  const n=WORDS.filter((_,i)=>stars(i)===3).length,t=tricky().length;
+  $('tally').textContent=n===50?'All 50 cells are full of honey!':n+' of 50 cells full of honey';
+  $('trickyN').textContent=t?t+(t===1?' word':' words')+' to fix':'Words you miss show up here';
+  $('rTricky').disabled=!t;
+  $('bestN').textContent=best?'One miss and you\'re out. Best: '+best+' in a row':'One miss and you\'re out';
+  $('wType').setAttribute('aria-pressed',way==='type');$('wSay').setAttribute('aria-pressed',way==='say');
+  hive();
+}
+function hive(){
+  const W=$('hive').clientWidth;if(!W)return;
+  const c=W<620?5:10;
+  let h='';
+  for(let r=0;r<50/c;r++)h+=`<div class="row${r%2?' odd':''}">`+WORDS.slice(r*c,r*c+c).map((w,k)=>{const i=r*c+k;return `<button class="cell s${stars(i)}" data-i="${i}" aria-label="${w[0]}, ${stars(i)} of 3"><i></i><b>${w[0]}</b></button>`}).join('')+'</div>';
+  $('hive').style.setProperty('--w',W/(c+.5)+'px');$('hive').innerHTML=h;
+}
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('hive').clientWidth;if(w&&w!==lw){lw=w;hive()}});ro.observe($('hive'));
+
+function study(i){
+  const [w,p,d,s,o]=WORDS[i];
+  $('study').innerHTML=`<div class="word s">${w}</div><p><b>${p}</b>. ${d}</p><p>${s}</p><p>Origin: ${o}</p>
+  <div class="pair"><button data-a="w">Hear it</button><button data-a="l">Spell it</button><button data-a="d">Meaning</button><button data-a="s">Sentence</button></div>
+  <div class="pair" style="margin-top:18px"><button data-a="prev">Back</button><button data-a="close" class="go" style="background:var(--go)">Done</button><button data-a="next">Next</button></div>`;
+  $('study').onclick=e=>{
+    if(e.target===$('study'))return $('study').close();
+    const a=e.target.dataset?.a;
+    if(a==='w')sayW(i);if(a==='d')sayD(i);if(a==='s')sayS(i);if(a==='l')spell(i);
+    if(a==='prev')study((i+49)%50);if(a==='next')study((i+1)%50);if(a==='close')$('study').close();
+  };
+  if(!$('study').open)$('study').showModal();
+  sayW(i);
+}
+$('study').onclose=hush;
+async function spell(i,each){
+  const l=[...wd(i)];
+  for(let k=0;k<l.length;k++){each?.(k+1);if(!await play('l'+l[k].toLowerCase(),l[k]))return}
+  sayW(i);
+}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pick(){ /* missed words first, then a mix of least-known words */
+  return shuffle(shuffle(WORDS.map((_,i)=>i)).sort((a,b)=>(P[b]?.m||0)-(P[a]?.m||0)||stars(a)-stars(b)||(P[a]?.t||0)-(P[b]?.t||0)).slice(0,10));
+}
+function start(kind){
+  const q=kind==='all'?shuffle(WORDS.map((_,i)=>i)):kind==='tricky'?shuffle(tricky()).slice(0,15):kind==='voc'?shuffle(WORDS.map((_,i)=>i)).slice(0,10):pick();
+  Q={kind,way,q,n:0,total:q.length,first:{},step:'ask',typed:'',shown:0,run:0,out:0};
+  show('quiz');ask();
+}
+const cur=()=>Q.q[Q.n];
+function ask(){Q.step='ask';Q.typed='';Q.shown=0;Q.said='';Q.changed=false;$('hint').textContent='';
+  if(Q.kind==='voc'){const i=cur(),o=shuffle(WORDS.map((_,k)=>k).filter(k=>k!==i&&WORDS[k][1]===WORDS[i][1]));
+    Q.step='voc';Q.opts=shuffle([i,o[0]??(i+1)%50]);Q.got=null;draw();return readQ()}
+  draw();sayW(cur())}
+async function readQ(){const q=Q,i=cur();if(await sayW(i)&&await sayD(q.opts[0]))sayD(q.opts[1])}
+const strict=()=>Q.kind==='all'&&!Q.out&&Q.step==='ask'; /* real bee rules: letters can't be taken back */
+function draw(){
+  const i=cur(),w=wd(i),S=$('stage');
+  $('prog').style.width=100*Q.n/Q.q.length+'%';
+  $('count').textContent=(Q.n+1)+' of '+Q.q.length;
+  $('keys').querySelector('[data-k=Backspace]').textContent=strict()?'Start over':'Delete';
+  for(const b of['mean','sent','pos','orig'])$(b).hidden=Q.kind==='voc';
+  $('hear').textContent=Q.kind==='voc'?'Read it to me':'Hear the word';
+  const typing=Q.way==='type'&&(Q.step==='ask'||Q.step==='copy');
+  $('keys').hidden=!typing;
+  const typed=`<div class="word" id="typed"></div>`;
+  if(Q.step==='ask')S.innerHTML=Q.way==='type'?typed+(Q.said&&Q.typed.length<Q.said.length?'<p>Starting over. Use the same letters as before: <b>'+Q.said+'</b></p>':Q.typed?'':'<p>Listen, then type the word.'+(strict()?' You can start over, but you can\'t change a letter.':'')+'</p>')
+    :`<p class="say">Say it, spell it, say it.</p><p>Say the word, spell it out loud, then say it again. You can start over, but you can't change a letter you already said.</p><button class="go" data-a="reveal">I'm done, check me</button>`;
+  if(Q.step==='right')S.innerHTML=`<div class="word good">${w}</div><p class="say good">${['You got it!','Sweet as honey!','Nailed it!','Un-bee-lievable!'][Q.n%4]}</p><button class="go" data-a="next">Next word</button>`;
+  if(Q.step==='voc'||Q.step==='vdone')S.innerHTML=`<div class="word s">${w}</div><p>${Q.step==='voc'?'Which one is the right meaning?':Q.got===i?'<b class="good">That\'s right!</b>':'<b class="bad">Not quite.</b> The green one is right.'}</p>`+Q.opts.map(k=>`<button class="opt${Q.step==='vdone'?k===i?' y':k===Q.got?' n':'':''}" data-o="${k}">${WORDS[k][2]}</button>`).join('')+(Q.step==='vdone'?'<button class="go" data-a="next">Next word</button>':'');
+  if(Q.step==='out')S.innerHTML=`<div class="word s">${w}</div><p class="say">Out in round ${Q.out}</p><p>You spelled ${Q.run} right in a row.${Q.record?' That\'s your best yet!':''}</p><div class="pair"><button class="go" data-a="end">Finish</button><button data-a="next">Keep going for practice</button></div>`;
+  if(Q.step==='copy')S.innerHTML=`<p>${Q.changed?'You changed a letter after starting over, so that counts as a miss.':`You typed <b>${Q.wrong}</b>.`} Here's how it goes:</p><div class="word s">${diff(w,Q.wrong)}</div><p>Now type it the right way.</p>${typed}`;
+  if(Q.step==='fixed')S.innerHTML=`<div class="word good">${w}</div><p class="say good">That's it!${Q.kind==='all'?'':' You\'ll see this one again soon.'}</p><button class="go" data-a="next">Next word</button>`;
+  if(Q.step==='reveal')S.innerHTML=`<div class="word">${w.slice(0,Q.shown)}</div><p>Did you say every letter in this order, without changing any?</p><div class="pair"><button class="go" data-a="yes">Yes, I got it</button><button data-a="no">No, I missed one</button><button data-a="spell">Hear the letters again</button></div>`;
+  const t=$('typed');if(t){t.textContent=Q.typed;t.insertAdjacentHTML('beforeend','<span class="caret"></span>')}
+}
+/* Mark the letters of the right spelling that were missing or wrong. */
+function diff(a,b){
+  const x=a.toLowerCase(),n=x.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=x[i]===b[j]?1+L[i+1][j+1]:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,o='';
+  while(i<n){if(j<m&&x[i]===b[j]){o+=a[i++];j++}else if(j<m&&L[i][j+1]>L[i+1][j])j++;else o+=`<u>${a[i++]}</u>`}
+  return o;
+}
+function mark(ok){
+  const i=cur();
+  if(!(i in Q.first)){
+    Q.first[i]=ok;
+    const s=ok?Math.min(3,stars(i)+1):0;
+    P[i]={s,m:ok?(P[i]?.m&&s<2?1:0):1,t:Date.now()};save();
+  }
+  if(Q.kind==='all'&&!Q.out){
+    if(ok)Q.run++;else Q.out=Q.n+1;
+    if(Q.run>best){best=Q.run;Q.record=true;local()}
+    if(!ok)Q.fresh=true;
+  }
+  if(!ok&&Q.kind!=='all')Q.q.splice(Math.min(Q.n+4,Q.q.length),0,i);
+}
+function check(){
+  const w=wd(cur()).toLowerCase();if(!Q.typed)return;
+  if(Q.step==='copy'){
+    if(Q.typed===w){Q.step=Q.fresh?'out':'fixed';Q.fresh=false;draw();sayW(cur())}else{Q.typed='';draw();spell(cur())}
+    return;
+  }
+  if(Q.typed===w&&!Q.changed&&Q.typed.length>=Q.said.length){mark(true);Q.step='right';draw();sayW(cur())}
+  else{mark(false);Q.wrong=Q.typed;Q.typed='';Q.step='copy';draw();spell(cur())}
+}
+function next(){hush();if(++Q.n>=Q.q.length)finish();else ask()}
+function finish(){
+  const f=Object.entries(Q.first),r=f.filter(e=>e[1]).length,miss=f.filter(e=>!e[1]).map(e=>+e[0]);
+  $('end').innerHTML=`<h2>${miss.length?r+' of '+f.length+' on the first try':'Perfect round! '+r+' of '+f.length}</h2>`+
+   (miss.length?`<p>Tap these to study them:</p><div id="missed">${miss.map(i=>`<button data-i="${i}">${wd(i)}</button>`).join('')}</div>`:'')+
+   `<div class="pair"><button class="go" data-a="more">Practice 10 more</button><button data-a="home">Back to the hive</button></div>`;
+  if(Q.out)$('end').querySelector('h2').textContent='Out in round '+Q.out+', with '+Q.run+' right in a row';
+  if(Q.kind==='all'&&!Q.out&&Q.run===50)$('end').querySelector('h2').textContent='Champion! All 50 words, no misses';
+  Q=null;show('end');
+}
+$('end').onclick=e=>{const d=e.target.dataset;if(d.i)study(+d.i);if(d.a==='more')start('ten');if(d.a==='home')home()};
+$('stage').onclick=e=>{
+  const a=e.target.dataset?.a,o=e.target.dataset?.o;
+  if(o&&Q.step==='voc'){Q.got=+o;Q.first[cur()]=Q.got===cur();Q.step='vdone';draw();sayD(cur());return}
+  if(!a)return;
+  if(a==='next')next();
+  if(a==='reveal'||a==='spell'){Q.step='reveal';Q.shown=0;draw();spell(cur(),k=>{if(Q?.step==='reveal'){Q.shown=k;$('stage').querySelector('.word').textContent=wd(cur()).slice(0,k)}})}
+  if(a==='yes'){mark(true);next()}
+  if(a==='no'){mark(false);if(Q.fresh){Q.fresh=false;Q.step='out';hush();draw()}else next()}
+  if(a==='end'){hush();finish()}
+};
+function key(k){
+  if(!Q||view!=='quiz')return;
+  if(k==='Enter'&&(Q.step==='right'||Q.step==='fixed'||Q.step==='vdone'))return next();
+  if(Q.way!=='type'||!(Q.step==='ask'||Q.step==='copy'))return;
+  if(k==='Enter')return check();
+  if(strict()){
+    if(k==='Backspace'){if(Q.typed.length>Q.said.length)Q.said=Q.typed;Q.typed='';return draw()}
+    if(/^[a-z]$/i.test(k)&&Q.typed.length<Q.said.length&&k.toLowerCase()!==Q.said[Q.typed.length]){Q.changed=true;Q.typed+=k.toLowerCase();return check()}
+  }
+  if(k==='Backspace')Q.typed=Q.typed.slice(0,-1);
+  else if(/^[a-z]$/i.test(k)&&Q.typed.length<16)Q.typed+=k.toLowerCase();
+  else return;
+  draw();
+}
+$('keys').innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm'].map((r,n)=>'<div>'+(n===2?'<button class="wide" data-k="Backspace">Delete</button>':'')+[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')+(n===2?'<button class="wide go" data-k="Enter">Check</button>':'')+'</div>').join('');
+$('keys').addEventListener('pointerdown',e=>{const k=e.target.dataset?.k;if(k&&k!=='Enter'){e.preventDefault();key(k)}});
+$('keys').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k==='Enter'||(k&&e.detail===0))key(k)});
+addEventListener('keydown',e=>{
+  if(view!=='quiz'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Enter'){const f=document.activeElement;if(f&&f.tagName==='BUTTON'&&f.closest('.ask,.bar,#stage'))return}
+  if(e.key==='Enter'||e.key==='Backspace'||e.key.length===1&&/[a-z]/i.test(e.key)){e.preventDefault();key(e.key)}
+});
+const refocus=()=>document.activeElement?.blur?.();
+$('hear').onclick=()=>{Q.kind==='voc'?readQ():sayW(cur());refocus()};
+$('mean').onclick=()=>{const w=WORDS[cur()];$('hint').textContent=w[1]+'. '+w[2];sayD(cur());refocus()};
+$('sent').onclick=()=>{const w=WORDS[cur()];$('hint').textContent=w[3].replace(new RegExp('\\b'+w[0]+'\\b','i'),'_____');sayS(cur());refocus()};
+$('pos').onclick=()=>{const p=WORDS[cur()][1];$('hint').textContent='Part of speech: '+p;play('p:'+p,p);refocus()};
+$('orig').onclick=()=>{const o=WORDS[cur()][4];$('hint').textContent=o==='Origin unknown'?o:'Origin: '+o;play('o:'+o,o);refocus()};
+$('rulesB').onclick=()=>$('rules').showModal();$('rulesX').onclick=()=>$('rules').close();
+$('quit').onclick=()=>{hush();Q=null;home()};
+$('r10').onclick=()=>start('ten');$('rTricky').onclick=()=>start('tricky');$('rAll').onclick=()=>start('all');$('rVoc').onclick=()=>start('voc');
+$('wType').onclick=()=>{way='type';local();home()};$('wSay').onclick=()=>{way='say';local();home()};
+$('hive').onclick=e=>{const b=e.target.closest('.cell');if(b)study(+b.dataset.i)};
+let arm=0;
+$('reset').onclick=()=>{
+  if(Date.now()-arm>5000){arm=Date.now();$('reset').textContent='Tap again to erase all honey';setTimeout(()=>$('reset').textContent='Start over',5000);return}
+  arm=0;const t=Date.now();WORDS.forEach((_,i)=>P[i]={s:0,m:0,t});save();$('reset').textContent='Start over';home();
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view,Q}));
+const boot=d=>{if(d?.Q&&d.view==='quiz'){Q=d.Q;show('quiz');draw()}else home();connect()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
